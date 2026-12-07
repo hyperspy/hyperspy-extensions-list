@@ -116,3 +116,16 @@ jobs:
       PLATFORM: ${{ matrix.PLATFORM }}
       RSCIIO_CACHE_POOCH_LABEL: ${{ needs.download_rsciio_test_data.outputs.VERSION }}
       REPORT_FAILURE_AS_ISSUE: true
+
+  report_version_smoke:
+    name: Report smoke-check failure as issue
+    # The smoke issue is filed from a job of its own, once the whole matrix
+    # finished (hyperspy/.github integration_tests_report.yml): one report
+    # per run instead of one per failing leg, and the smoke-report token no
+    # longer lives inside the job that runs the untrusted test suites.
+    needs: [integration_test]
+    if: ${{ always() && needs.integration_test.result == 'failure' }}
+    permissions:
+      contents: read
+      issues: write
+    uses: hyperspy/.github/.github/workflows/integration_tests_report.yml@main
